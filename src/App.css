@@ -1437,6 +1437,10 @@ button {
   touch-action: manipulation;
 }
 
+.sheet-entry {
+  max-height: min(92dvh, 100%);
+}
+
 .sheet-sm {
   max-height: min(62dvh, 420px);
 }
@@ -1460,6 +1464,14 @@ button {
   flex-shrink: 0;
 }
 
+.sheet-head-compact {
+  padding: 8px 16px 4px;
+}
+
+.sheet-head-compact h2 {
+  font-size: 1.2rem;
+}
+
 .sheet-head h2,
 .modal h2 {
   margin: 2px 0 0;
@@ -1478,11 +1490,24 @@ button {
   max-height: calc(88dvh - 148px);
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding: 4px 18px 8px;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.sheet-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Entry form: fit content, no forced scroll area */
+.sheet-body-fit {
+  max-height: none;
+  overflow: visible;
+  padding: 2px 16px 6px;
 }
 
 .sheet-sm .sheet-body {
@@ -1494,26 +1519,10 @@ button {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 12px 18px calc(14px + var(--safe-bottom));
+  padding: 10px 16px calc(12px + var(--safe-bottom));
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.92);
   flex-shrink: 0;
-}
-
-.modal {
-  padding: 0 0 0;
-}
-
-.modal > h2,
-.modal > .muted-text,
-.modal > .field,
-.modal > .modal-actions {
-  padding-left: 18px;
-  padding-right: 18px;
-}
-
-.modal > h2 {
-  margin-top: 12px;
 }
 
 .form-grid {
@@ -1521,6 +1530,65 @@ button {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: 14px;
+}
+
+.form-grid-compact {
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.form-grid-compact .field {
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.form-grid-compact .field input,
+.form-grid-compact .field select,
+.form-grid-compact .field textarea {
+  padding: 10px 11px;
+  border-radius: 12px;
+}
+
+.sheet-entry .seg button {
+  padding: 10px 6px;
+  font-size: 0.9rem;
+}
+
+.toggle-row-compact {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+.toggle-row-compact .toggle-text small {
+  display: none;
+}
+
+.more-toggle {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.more-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.more-toggle.open svg {
+  transform: rotate(180deg);
+}
+
+.more-panel {
+  margin-top: 8px;
+  margin-bottom: 2px;
 }
 
 .field {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CalendarEntry, EntryKind, Recurrence, Scope, TimeSlot } from '../types';
 import { toISODate } from '../lib/finance';
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 
 interface Props {
   defaultDate: Date;
@@ -43,6 +43,9 @@ export function EntryFormModal({
   const [recurrence, setRecurrence] = useState<Recurrence>(initial?.recurrence || 'none');
   const [critical, setCritical] = useState(initial?.critical || false);
   const [notes, setNotes] = useState(initial?.notes || '');
+  const [moreOpen, setMoreOpen] = useState(
+    Boolean(initial?.notes || (initial && initial.recurrence !== 'none')),
+  );
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,9 +90,13 @@ export function EntryFormModal({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form
+        className="sheet sheet-entry"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
         <div className="sheet-grab" />
-        <header className="sheet-head">
+        <header className="sheet-head sheet-head-compact">
           <div>
             <p className="eyebrow">{isEdit ? 'Redaktə' : 'Yeni'}</p>
             <h2>{isEdit ? 'Qeydi yenilə' : 'Qeyd əlavə et'}</h2>
@@ -99,7 +106,7 @@ export function EntryFormModal({
           </button>
         </header>
 
-        <div className="sheet-body">
+        <div className="sheet-body sheet-body-fit">
           <div className={`seg seg-3 tone-${direction}`}>
             {(
               [
@@ -127,7 +134,7 @@ export function EntryFormModal({
             ))}
           </div>
 
-          <div className="form-grid">
+          <div className="form-grid form-grid-compact">
             <label className="field span-2">
               <span>Başlıq</span>
               <input
@@ -135,8 +142,8 @@ export function EntryFormModal({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={
                   direction === 'task'
-                    ? 'Məs: Qonaqları qarşılamaq, görüş...'
-                    : 'Məs: Kirayə, müştəri ödənişi...'
+                    ? 'Məs: görüş, tapşırıq...'
+                    : 'Məs: kirayə, ödəniş...'
                 }
                 required
                 autoFocus
@@ -144,22 +151,15 @@ export function EntryFormModal({
             </label>
 
             <label className="field">
-              <span>Tarix / son tarix</span>
+              <span>Tarix</span>
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </label>
 
             <label className="field">
-              <span>Saat</span>
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-            </label>
-
-            <label className="field">
-              <span>Vaxt dilimi</span>
-              <select value={slot} onChange={(e) => setSlot(e.target.value as TimeSlot)}>
-                <option value="morning">Səhər</option>
-                <option value="afternoon">Günorta</option>
-                <option value="evening">Axşam</option>
-                <option value="allday">Bütün gün</option>
+              <span>Hesab</span>
+              <select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>
+                <option value="personal">Şəxsi</option>
+                <option value="business">Şirkət</option>
               </select>
             </label>
 
@@ -171,21 +171,21 @@ export function EntryFormModal({
                     value={taskMoney}
                     onChange={(e) => setTaskMoney(e.target.value as 'none' | 'expense' | 'income')}
                   >
-                    <option value="none">Yoxdur (yalnız tapşırıq)</option>
+                    <option value="none">Yoxdur</option>
                     <option value="expense">Xərc var</option>
                     <option value="income">Gəlir var</option>
                   </select>
                 </label>
                 {taskMoney !== 'none' && (
                   <label className="field span-2">
-                    <span>Məbləğ (AZN) — opsional</span>
+                    <span>Məbləğ (AZN)</span>
                     <input
                       type="number"
                       min="0"
                       step="0.01"
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
-                      placeholder="Məs: qonaqlıq xərci"
+                      placeholder="0"
                     />
                   </label>
                 )}
@@ -218,27 +218,7 @@ export function EntryFormModal({
               </label>
             )}
 
-            <label className="field">
-              <span>Hesab</span>
-              <select value={scope} onChange={(e) => setScope(e.target.value as Scope)}>
-                <option value="personal">Şəxsi</option>
-                <option value="business">Şirkət</option>
-              </select>
-            </label>
-
-            <label className="field">
-              <span>Təkrar</span>
-              <select
-                value={recurrence}
-                onChange={(e) => setRecurrence(e.target.value as Recurrence)}
-              >
-                <option value="none">Bir dəfə</option>
-                <option value="monthly">Hər ay</option>
-                <option value="weekly">Hər həftə</option>
-              </select>
-            </label>
-
-            <label className={`toggle-row ${critical ? 'on' : ''}`}>
+            <label className={`toggle-row toggle-row-compact ${critical ? 'on' : ''}`}>
               <input
                 type="checkbox"
                 checked={critical}
@@ -246,25 +226,58 @@ export function EntryFormModal({
               />
               <span className="toggle-ui" aria-hidden />
               <span className="toggle-text">
-                <strong>{direction === 'task' ? 'Son tarix / kritik' : 'Kritik alarm'}</strong>
-                <small>
-                  {direction === 'task'
-                    ? 'Gələnlərdə xatırlatma kimi görünsün'
-                    : 'Gələnlər siyahısına düşsün'}
-                </small>
+                <strong>{direction === 'task' ? 'Kritik / son tarix' : 'Kritik alarm'}</strong>
               </span>
             </label>
-
-            <label className="field span-2">
-              <span>Qeyd</span>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={2}
-                placeholder="Əlavə detal, söhbət qeydləri..."
-              />
-            </label>
           </div>
+
+          <button
+            type="button"
+            className={`more-toggle${moreOpen ? ' open' : ''}`}
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+          >
+            Əlavə seçimlər
+            <ChevronDown size={16} />
+          </button>
+
+          {moreOpen && (
+            <div className="form-grid form-grid-compact more-panel">
+              <label className="field">
+                <span>Saat</span>
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </label>
+              <label className="field">
+                <span>Vaxt dilimi</span>
+                <select value={slot} onChange={(e) => setSlot(e.target.value as TimeSlot)}>
+                  <option value="morning">Səhər</option>
+                  <option value="afternoon">Günorta</option>
+                  <option value="evening">Axşam</option>
+                  <option value="allday">Bütün gün</option>
+                </select>
+              </label>
+              <label className="field span-2">
+                <span>Təkrar</span>
+                <select
+                  value={recurrence}
+                  onChange={(e) => setRecurrence(e.target.value as Recurrence)}
+                >
+                  <option value="none">Bir dəfə</option>
+                  <option value="monthly">Hər ay</option>
+                  <option value="weekly">Hər həftə</option>
+                </select>
+              </label>
+              <label className="field span-2">
+                <span>Qeyd</span>
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Əlavə detal..."
+                />
+              </label>
+            </div>
+          )}
         </div>
 
         <footer className="sheet-foot">
