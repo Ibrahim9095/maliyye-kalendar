@@ -8,7 +8,7 @@
 2. Menyu → **Əsas ekrana əlavə et** / **Install app** / **Add to Home Screen**  
 3. Ledger ikonu telefonunda app kimi açılır (tam ekran)
 
-Qeydlər telefon brauzerində saxlanır. Eyni link + eyni brauzer = məlumat qalır.
+Qeydlər **yalnız açdığın cihazın brauzerində** saxlanır. Telefon və kompüter ayrıdır — birində yazdıqların digərinə keçmir.
 
 > Brauzer cache/tarixçəni təmizləsən və ya inkognito istifadə etsən məlumat görünməz.
 

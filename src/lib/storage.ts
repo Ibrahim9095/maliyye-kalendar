@@ -1,8 +1,30 @@
 import type { AppState, CalendarEntry } from '../types';
 
-const KEY = 'ledger-az-v3';
-const LEGACY_KEYS = ['ledger-az-v2', 'ledger-az-v1'];
-const SEED_FLAG = 'ledger-seed-deadline-aug14';
+const DEVICE_ID_KEY = 'ledger-device-id';
+const DATA_PREFIX = 'ledger-az-v4';
+const LEGACY_KEYS = ['ledger-az-v3', 'ledger-az-v2', 'ledger-az-v1'];
+
+/** Stable id for this browser/device — data never leaves this device */
+export function getDeviceId(): string {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'local-fallback';
+  }
+}
+
+export function getDataKey(deviceId = getDeviceId()): string {
+  return `${DATA_PREFIX}:${deviceId}`;
+}
+
+function seedFlagKey(deviceId = getDeviceId()): string {
+  return `ledger-seed-deadline-aug14:${deviceId}`;
+}
 
 function deadlineTasksForCurrentMonth(): CalendarEntry[] {
   const now = new Date();
@@ -41,22 +63,20 @@ function deadlineTasksForCurrentMonth(): CalendarEntry[] {
   ];
 }
 
-/** One-time: add Aug 14 deadline tasks if missing */
+/** One-time: add Aug 14 deadline tasks if missing (per device) */
 export function ensureDeadlineTasks(state: AppState): AppState {
+  const flag = seedFlagKey();
   try {
-    if (localStorage.getItem(SEED_FLAG) === '1') return state;
+    if (localStorage.getItem(flag) === '1') return state;
   } catch {
     return state;
   }
 
-  const titles = new Set([
-    'Bakıya getim — söhbət etmək',
-    'Fəxri ilə görüş',
-  ]);
+  const titles = new Set(['Bakıya getim — söhbət etmək', 'Fəxri ilə görüş']);
   const already = state.entries.some((e) => titles.has(e.title));
   if (already) {
     try {
-      localStorage.setItem(SEED_FLAG, '1');
+      localStorage.setItem(flag, '1');
     } catch {
       /* ignore */
     }
@@ -70,7 +90,7 @@ export function ensureDeadlineTasks(state: AppState): AppState {
   };
   saveState(next);
   try {
-    localStorage.setItem(SEED_FLAG, '1');
+    localStorage.setItem(flag, '1');
   } catch {
     /* ignore */
   }
@@ -116,7 +136,6 @@ export function migrate(raw: unknown): AppState {
   if (!raw || typeof raw !== 'object') return empty;
   const data = raw as Record<string, unknown>;
 
-  // Legacy v1/v2: single balance
   if (typeof data.balance === 'number' && !data.balances) {
     return {
       ...empty,
@@ -167,22 +186,39 @@ function entryCount(state: AppState): number {
   return state.entries.length;
 }
 
+function hasUsefulData(state: AppState): boolean {
+  return (
+    entryCount(state) > 0 ||
+    state.balances.personal !== 0 ||
+    state.balances.business !== 0
+  );
+}
+
 export function loadState(): AppState {
   try {
-    const primary = readRaw(KEY);
+    getDeviceId(); // ensure device id exists on this device only
+    const key = getDataKey();
+
+    const primary = readRaw(key);
     if (primary) {
       const migrated = ensureDeadlineTasks(migrate(primary));
       saveState(migrated);
       return migrated;
     }
 
+    // One-time: pull old shared keys into this device's private store
     for (const legacy of LEGACY_KEYS) {
       const old = readRaw(legacy);
       if (!old) continue;
       const migrated = migrate(old);
-      if (entryCount(migrated) > 0 || migrated.balances.personal || migrated.balances.business) {
+      if (hasUsefulData(migrated)) {
         const withTasks = ensureDeadlineTasks(migrated);
         saveState(withTasks);
+        try {
+          localStorage.removeItem(legacy);
+        } catch {
+          /* ignore */
+        }
         return withTasks;
       }
     }
@@ -197,10 +233,10 @@ export function loadState(): AppState {
 
 export function saveState(state: AppState): boolean {
   try {
+    const key = getDataKey();
     const payload = JSON.stringify(state);
-    localStorage.setItem(KEY, payload);
-    // Verify write
-    const check = localStorage.getItem(KEY);
+    localStorage.setItem(key, payload);
+    const check = localStorage.getItem(key);
     return check === payload;
   } catch (err) {
     console.error('Ledger: localStorage yazıla bilmədi', err);
@@ -219,9 +255,14 @@ export function clearAllData(): AppState {
     }
   }
   try {
-    localStorage.removeItem(SEED_FLAG);
+    localStorage.removeItem(seedFlagKey());
+    localStorage.removeItem('ledger-seed-deadline-aug14');
   } catch {
     /* ignore */
   }
   return empty;
+}
+
+export function shortDeviceLabel(deviceId = getDeviceId()): string {
+  return deviceId.slice(0, 8).toUpperCase();
 }

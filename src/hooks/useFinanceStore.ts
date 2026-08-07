@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AppState, CalendarEntry, Scope } from '../types';
-import { clearAllData, loadState, saveState } from '../lib/storage';
+import { clearAllData, getDataKey, loadState, saveState } from '../lib/storage';
 import { rootId } from '../lib/finance';
 
 function commit(updater: (s: AppState) => AppState) {
@@ -21,8 +21,10 @@ export function useFinanceStore() {
   }, [state]);
 
   useEffect(() => {
+    const dataKey = getDataKey();
     function onStorage(e: StorageEvent) {
-      if (e.key !== 'ledger-az-v3' || !e.newValue) return;
+      // Only same-device key (other devices never share this storage)
+      if (e.key !== dataKey || !e.newValue) return;
       try {
         const parsed = JSON.parse(e.newValue) as AppState;
         if (parsed && Array.isArray(parsed.entries)) {

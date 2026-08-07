@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Building2, User, Trash2, Pencil, TrendingUp, TrendingDown } from 'lucide-react';
+import { Building2, User, Trash2, Pencil, TrendingUp, TrendingDown, Smartphone } from 'lucide-react';
 import {
   AZ_MONTHS,
   formatMoney,
   formatMoneyPlain,
   scopeMonthStats,
 } from '../lib/finance';
+import { shortDeviceLabel } from '../lib/storage';
 import type { AppState, Scope } from '../types';
 import { startOfMonth } from 'date-fns';
 
@@ -63,7 +64,8 @@ export function AccountPanel({
         </div>
       </header>
       <p className="page-lead">
-        Şəxsi və ya şirkət seçin — kalendar və gələnlər bu hesaba bağlanır.
+        Şəxsi və ya şirkət seçin — kalendar və gələnlər bu hesaba bağlanır. Məlumatlar yalnız
+        bu cihazda qalır.
       </p>
 
       <div className="account-switch">
@@ -198,14 +200,25 @@ export function AccountPanel({
         </div>
       </div>
 
+      <div className="device-local-note">
+        <Smartphone size={16} />
+        <div>
+          <strong>Yalnız bu cihaz</strong>
+          <p>
+            Bütün qeydlər və balanslar bu telefon/kompüterdə saxlanır. Başqa cihazda açanda
+            ayrı boş hesab olar — məlumatlar qarışmaz. Kod: {shortDeviceLabel()}
+          </p>
+        </div>
+      </div>
+
       <button
         type="button"
         className="ghost-btn danger-outline"
         onClick={() => {
-          if (confirm('Bütün qeydlər və balanslar silinsin?')) onClearAll();
+          if (confirm('Yalnız bu cihazdakı qeydlər və balanslar silinsin?')) onClearAll();
         }}
       >
-        <Trash2 size={14} /> Bütün məlumatı təmizlə
+        <Trash2 size={14} /> Bu cihazın məlumatını təmizlə
       </button>
     </section>
   );
