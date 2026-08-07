@@ -1,22 +1,24 @@
 # Ledger — Maliyyə & Tapşırıq Kalendarı
 
-Mobil üslublu maliyyə + tapşırıq kalendarı.
+## Telefondan aç
 
-## Canlı sayt (telefon)
+**https://Ibrahim9095.github.io/maliyye-kalendar/**
 
-Deploy-dan sonra:
+Linkə bas → sayt açılır. Qeydlər telefon brauzerində saxlanır (localStorage). Eyni link + eyni brauzer = məlumat qalır.
 
-**https://ibrahim9095.github.io/maliyye-kalendar/**
+> Qeyd: Brauzer cache/tarixçəni təmizləsən və ya başqa brauzer/inkognito istifadə etsən məlumat görünməz.
 
-Telefondan bu linkə basıb açın. Bütün qeydlər brauzerin yaddaşında (localStorage) qalır — eyni link + eyni brauzer = məlumat saxlanır.
-
-## Lokal işə salmaq
+## Lokal
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Deploy
+Dev: http://localhost:5173/maliyye-kalendar/
 
-`master`/`main`-ə push → GitHub Actions avtomatik GitHub Pages-ə yayımlayır.
+## Yenidən publish
+
+```bash
+npm run deploy
+```
