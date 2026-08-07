@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/maliyye-kalendar/sw.js', { scope: '/maliyye-kalendar/' })})}
