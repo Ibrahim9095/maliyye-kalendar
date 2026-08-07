@@ -14,7 +14,7 @@ import {
   toISODate,
 } from '../lib/finance';
 import type { AppState, CalendarEntry, Scope } from '../types';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface Props {
   state: AppState;
@@ -25,6 +25,7 @@ interface Props {
   otherScopeCount: number;
   onMonthChange: (d: Date) => void;
   onSelect: (d: Date) => void;
+  onOpenDay: (d: Date) => void;
   onAdd: () => void;
   onBalanceEdit: () => void;
   onScopeChange: (scope: Scope) => void;
@@ -39,10 +40,24 @@ export function CalendarView({
   otherScopeCount,
   onMonthChange,
   onSelect,
+  onOpenDay,
   onAdd,
   onBalanceEdit,
   onScopeChange,
 }: Props) {
+  const lastTap = useRef<{ key: string; t: number }>({ key: '', t: 0 });
+
+  function handleDayTap(day: Date) {
+    const key = toISODate(day);
+    const now = Date.now();
+    if (lastTap.current.key === key && now - lastTap.current.t < 380) {
+      lastTap.current = { key: '', t: 0 };
+      onOpenDay(day);
+      return;
+    }
+    lastTap.current = { key, t: now };
+    onSelect(day);
+  }
   const grid = getMonthGrid(month);
   const summary = monthSummary(entries, month, true);
   const today = startOfDay(new Date());
@@ -62,7 +77,9 @@ export function CalendarView({
           </h1>
         </div>
         <button type="button" className="balance-chip" onClick={onBalanceEdit}>
-          <span className="balance-chip-label">Balans</span>
+          <span className="balance-chip-label">
+            {state.activeScope === 'business' ? 'Mənfəət' : 'Balans'}
+          </span>
           {formatMoneyPlain(balance, state.currency)}
         </button>
       </header>
@@ -103,7 +120,10 @@ export function CalendarView({
             {formatMoneyPlain(projection.balanceAfter, state.currency)}
           </strong>
         </div>
-        <p>Gələcək günün gəliri işarələnənə qədər balansa oturmur.</p>
+        <p>
+          1 toxunuş — seç. 2 dəfə toxun — Gün səhifəsi. Gələcək gəlir işarələnənə qədər
+          balansa oturmur.
+        </p>
       </div>
 
       <div className="month-toolbar">
@@ -178,7 +198,11 @@ export function CalendarView({
               ]
                 .filter(Boolean)
                 .join(' ')}
-              onClick={() => onSelect(day)}
+              onClick={() => handleDayTap(day)}
+              onDoubleClick={(e) => {
+                e.preventDefault();
+                onOpenDay(day);
+              }}
             >
               <div className="day-num">{day.getDate()}</div>
               <div className="day-mini">
@@ -214,11 +238,15 @@ export function BalanceModal({ balance, currency, scope, onSave, onClose }: Bala
         <header className="sheet-head">
           <div>
             <p className="eyebrow">Balans</p>
-            <h2>{scope === 'business' ? 'Şirkət hesabı' : 'Şəxsi hesab'}</h2>
+            <h2>{scope === 'business' ? 'Şirkət mənfəəti' : 'Şəxsi hesab'}</h2>
           </div>
         </header>
         <div className="sheet-body">
-          <p className="muted-text">İndi əlində olan məbləğ. Gələcək gəlir avtomatik əlavə olunmur.</p>
+          <p className="muted-text">
+            {scope === 'business'
+              ? 'Yerdə qalan pul — şirkət mənfəəti kimi saxlanır.'
+              : 'İndi əlində olan məbləğ. Gələcək gəlir avtomatik əlavə olunmur.'}
+          </p>
           <label className="field">
             <span>Məbləğ ({currency})</span>
             <input

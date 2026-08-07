@@ -50,6 +50,11 @@ export default function App() {
   function selectDay(d: Date) {
     setSelected(startOfDay(d));
     setMonth(startOfMonth(d));
+  }
+
+  function openDay(d: Date) {
+    setSelected(startOfDay(d));
+    setMonth(startOfMonth(d));
     setTab('day');
   }
 
@@ -84,7 +89,7 @@ export default function App() {
     <div className="phone-frame">
       <div className="phone-glow" aria-hidden />
       <div className="phone-notch" aria-hidden />
-      <div className="app-shell">
+      <div className={`app-shell${modalOpen ? ' modal-open' : ''}`}>
         {persistError && (
           <div className="persist-banner">
             <AlertTriangle size={14} />
@@ -109,6 +114,7 @@ export default function App() {
               otherScopeCount={otherScopeCount}
               onMonthChange={(d) => setMonth(startOfMonth(d))}
               onSelect={selectDay}
+              onOpenDay={openDay}
               onAdd={openCreate}
               onBalanceEdit={() => setShowBalance(true)}
               onScopeChange={setActiveScope}

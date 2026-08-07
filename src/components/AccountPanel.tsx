@@ -48,6 +48,11 @@ export function AccountPanel({
     state.entries.filter((e) => e.scope === 'business'),
     month,
   );
+  /** Şirkət üçün mənfəət = yerdə qalan pul (cari balans) */
+  const businessProfit = state.balances.business;
+  const profitLabel =
+    scope === 'business' ? 'Mənfəət (yərdə qalan)' : `${AZ_MONTHS[month.getMonth()]} mənfəət`;
+  const profitValue = scope === 'business' ? balance : stats.profit;
 
   return (
     <section className="tab-panel account-panel">
@@ -137,7 +142,9 @@ export function AccountPanel({
             }}
           >
             {formatMoneyPlain(balance, state.currency)}
-            <span>Cari balans · toxunub dəyiş</span>
+            <span>
+              {scope === 'business' ? 'Mənfəət · toxunub dəyiş' : 'Cari balans · toxunub dəyiş'}
+            </span>
           </button>
         )}
       </div>
@@ -156,9 +163,9 @@ export function AccountPanel({
           <strong className="out">{formatMoney(-stats.expense, state.currency)}</strong>
         </div>
         <div className="kpi wide profit-kpi">
-          <span>{AZ_MONTHS[month.getMonth()]} mənfəət</span>
-          <strong className={stats.profit >= 0 ? 'in' : 'out'}>
-            {formatMoney(stats.profit, state.currency)}
+          <span>{profitLabel}</span>
+          <strong className={profitValue >= 0 ? 'in' : 'out'}>
+            {formatMoney(profitValue, state.currency)}
           </strong>
         </div>
       </div>
@@ -184,9 +191,9 @@ export function AccountPanel({
           </div>
         </div>
         <div className="profit-total">
-          <span>Şirkət mənfəəti</span>
-          <strong className={allBusiness.profit >= 0 ? 'in' : 'out'}>
-            {formatMoney(allBusiness.profit, state.currency)}
+          <span>Şirkət mənfəəti (yərdə qalan)</span>
+          <strong className={businessProfit >= 0 ? 'in' : 'out'}>
+            {formatMoney(businessProfit, state.currency)}
           </strong>
         </div>
       </div>

@@ -1,12 +1,16 @@
 # Ledger — Maliyyə & Tapşırıq Kalendarı
 
-## Telefondan aç
+## Telefondan aç / quraşdır (APK kimi)
 
-**https://Ibrahim9095.github.io/maliyye-kalendar/**
+**https://ibrahim9095.github.io/maliyye-kalendar/**
 
-Linkə bas → sayt açılır. Qeydlər telefon brauzerində saxlanır (localStorage). Eyni link + eyni brauzer = məlumat qalır.
+1. Telefonda Chrome və ya Safari ilə linki aç  
+2. Menyu → **Əsas ekrana əlavə et** / **Install app** / **Add to Home Screen**  
+3. Ledger ikonu telefonunda app kimi açılır (tam ekran)
 
-> Qeyd: Brauzer cache/tarixçəni təmizləsən və ya başqa brauzer/inkognito istifadə etsən məlumat görünməz.
+Qeydlər telefon brauzerində saxlanır. Eyni link + eyni brauzer = məlumat qalır.
+
+> Brauzer cache/tarixçəni təmizləsən və ya inkognito istifadə etsən məlumat görünməz.
 
 ## Lokal (kompyuterdə)
 
@@ -16,8 +20,6 @@ npm run dev
 ```
 
 Sonra brauzerdə aç: **http://localhost:5173/**
-
-> Qeyd: Telefondan `localhost` işləmir — telefon üçün yuxarıdakı GitHub linkini istifadə et.
 
 ## Yenidən publish
 
