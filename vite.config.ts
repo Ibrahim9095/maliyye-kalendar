@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Canlı: https://Ibrahim9095.github.io/maliyye-kalendar/
-export default defineConfig({
+// Dev: http://localhost:5173/
+// Canlı: https://ibrahim9095.github.io/maliyye-kalendar/
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: '/maliyye-kalendar/',
-})
+  base: command === 'serve' ? '/' : '/maliyye-kalendar/',
+}))

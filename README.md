@@ -8,14 +8,16 @@ Linkə bas → sayt açılır. Qeydlər telefon brauzerində saxlanır (localSto
 
 > Qeyd: Brauzer cache/tarixçəni təmizləsən və ya başqa brauzer/inkognito istifadə etsən məlumat görünməz.
 
-## Lokal
+## Lokal (kompyuterdə)
 
 ```bash
 npm install
 npm run dev
 ```
 
-Dev: http://localhost:5173/maliyye-kalendar/
+Sonra brauzerdə aç: **http://localhost:5173/**
+
+> Qeyd: Telefondan `localhost` işləmir — telefon üçün yuxarıdakı GitHub linkini istifadə et.
 
 ## Yenidən publish
 
